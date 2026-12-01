@@ -14,6 +14,19 @@ Live at **https://smithbraden277.github.io/habitkeeper/**
 - **Streaks and cheers:** personal and team weekly streaks, plus emoji cheers and encouragement notes on check-ins.
 - **Installable:** on your phone, use "Add to Home Screen" and it opens like an app.
 
+## 75 Hard Crew
+
+A second app lives in the same repo at **https://smithbraden277.github.io/habitkeeper/75hard/**. It's a group tracker for the 75 Hard challenge:
+
+- Sign up (same account works for both apps), set your diet and pick Day 1.
+- Create a group and share an invite link, or join one with a 6-letter code (up to 20 people).
+- Tap off the six daily tasks: two 45-minute workouts (one outdoors), diet, a gallon of water, 10 pages of reading, and a progress photo.
+- A board of all 75 days. Today and yesterday can still be logged; a day older than that left incomplete means a restart at Day 1.
+- The group view shows everyone's day count, today's tasks, the last 7 days and notes, with emoji cheers.
+- Private progress photos (only you see yours) with a Day 1 vs latest compare.
+
+Code is in `src/hard/` and `75hard/index.html`; its tables (all named `hard_*`) are in `supabase/migrations/0002_75hard.sql`.
+
 ## Stack
 
 - [Vite](https://vite.dev) + React + TypeScript, deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
@@ -21,7 +34,7 @@ Live at **https://smithbraden277.github.io/habitkeeper/**
 
 ## Setup
 
-1. Create a Supabase project. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`.
+1. Create a Supabase project. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`, then `0002_75hard.sql`.
 2. In Supabase, go to **Authentication → URL Configuration** and set Site URL to `https://smithbraden277.github.io/habitkeeper/`.
 3. Put the project URL and anon key in `.env.production`:
    ```
