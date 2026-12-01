@@ -11,13 +11,15 @@ import Grid75 from "./Grid75";
 import Crew from "./Crew";
 import Photos from "./Photos";
 import Invite from "./Invite";
+import TaskEditor from "./TaskEditor";
 
 export default function Board({ userId, data }: { userId: string; data: HardData }) {
   const [editing, setEditing] = useState(false);
+  const [editingTasks, setEditingTasks] = useState(false);
   const me = data.players.find((p) => p.id === userId) ?? { ...data.me!, color: "var(--p0)" };
   const mine = useMemo(() => daysFor(data.days, userId), [data.days, userId]);
   const t = today();
-  const run = runState(me, mine, t);
+  const run = runState(me, mine, me.tasks, t);
   const [selected, setSelected] = useState(t);
   const best = Math.max(me.best_day, run.completed);
 
@@ -102,7 +104,13 @@ export default function Board({ userId, data }: { userId: string; data: HardData
         <div className="row"><button className="primary" onClick={restart}>Start another round</button></div>
       )}
 
-      {canLog && <Today me={me} date={selected} dayNo={daysBetween(me.start_date, selected) + 1} data={data} />}
+      {editingTasks ? (
+        <TaskEditor me={me} onDone={() => { setEditingTasks(false); void data.reload("core"); }} onCancel={() => setEditingTasks(false)} />
+      ) : canLog ? (
+        <Today me={me} date={selected} dayNo={daysBetween(me.start_date, selected) + 1} data={data} onEditTasks={() => setEditingTasks(true)} />
+      ) : (
+        <div><button className="small" onClick={() => setEditingTasks(true)}>Edit my tasks</button></div>
+      )}
       {run.phase !== "upcoming" && <Grid75 me={me} days={mine} run={run} selected={selected} onPick={setSelected} />}
       {data.players.length < 2 && <Invite group={data.group!} />}
       <Crew userId={userId} data={data} />

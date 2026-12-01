@@ -6,6 +6,14 @@ export interface HardProfile {
   attempt: number;
   best_day: number;
   finished_on: string | null;
+  tasks: Task[];
+}
+
+export interface Task {
+  id: string;
+  label: string;
+  sub: string;
+  icon: string;
 }
 
 export interface HardGroup {
@@ -24,12 +32,10 @@ export interface HardMember {
 export interface HardDay {
   user_id: string;
   date: string;
-  workout1: boolean;
-  workout2: boolean;
-  diet: boolean;
-  water: boolean;
-  reading: boolean;
-  photo: boolean;
+  /** Ids of the tasks done that day. */
+  done: string[];
+  /** Ids of the tasks the person had that day (null on days never saved). */
+  required: string[] | null;
   photo_path: string | null;
   note: string | null;
 }
@@ -47,15 +53,17 @@ export interface Player extends HardProfile {
   color: string;
 }
 
-export const TASKS = [
-  ["workout1", "Workout 1", "45 minutes, any kind", "🏋️"],
-  ["workout2", "Workout 2, outdoors", "45 minutes, outside", "🌤️"],
-  ["diet", "Followed my diet", "No cheat meals, no alcohol", "🥗"],
-  ["water", "Drank a gallon", "1 gallon (3.8 L) of water", "💧"],
-  ["reading", "Read 10 pages", "Nonfiction", "📖"],
-  ["photo", "Progress photo", "One photo, every day", "📸"],
-] as const;
-export type TaskKey = (typeof TASKS)[number][0];
+/** The standard 75 Hard list; everyone starts with it. */
+export const DEFAULT_TASKS: Task[] = [
+  { id: "workout1", label: "Workout 1", sub: "45 minutes, any kind", icon: "🏋️" },
+  { id: "workout2", label: "Workout 2, outdoors", sub: "45 minutes, outside", icon: "🌤️" },
+  { id: "diet", label: "Followed my diet", sub: "No cheat meals, no alcohol", icon: "🥗" },
+  { id: "water", label: "Drank a gallon", sub: "1 gallon (3.8 L) of water", icon: "💧" },
+  { id: "reading", label: "Read 10 pages", sub: "Nonfiction", icon: "📖" },
+  { id: "photo", label: "Progress photo", sub: "One photo, every day", icon: "📸" },
+];
+export const MAX_TASKS = 12;
+export const TASK_ICONS = ["🏋️", "🌤️", "🏃", "🚴", "🧘", "🥗", "🚫", "💧", "📖", "📸", "😴", "🧊", "🙏", "✍️", "🚶", "⏰"];
 
 export const LENGTH = 75;
 export const CHEERS = ["🔥", "💪", "👏", "🙌"];

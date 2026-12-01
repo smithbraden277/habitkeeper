@@ -1,8 +1,8 @@
 import { addDays, fmtShort, today } from "../lib/dates";
 import type { HardDay, Player } from "./types";
-import { LENGTH, TASKS } from "./types";
+import { LENGTH } from "./types";
 import type { RunState } from "./logic";
-import { dateOfDay, doneCount } from "./logic";
+import { dateOfDay, progress } from "./logic";
 
 /** All 75 days as a board of squares. Tap any logged-able day to open it. */
 export default function Grid75({ me, days, run, selected, onPick }: {
@@ -20,13 +20,14 @@ export default function Grid75({ me, days, run, selected, onPick }: {
         {Array.from({ length: LENGTH }, (_, i) => {
           const n = i + 1;
           const d = dateOfDay(me, n);
-          const c = doneCount(days.get(d));
+          const day = days.get(d);
+          const { done: c, total } = progress(day, d, me.tasks, t);
           const future = d > t;
-          const state = future ? "future" : c === TASKS.length ? "full" : d < yesterday ? "miss" : c ? "part" : "open";
-          const label = `Day ${n}, ${fmtShort(d)}: ` + (future ? "coming up" : `${c} of ${TASKS.length} tasks`);
+          const state = future ? "future" : day && c === total ? "full" : d < yesterday ? "miss" : c ? "part" : "open";
+          const label = `Day ${n}, ${fmtShort(d)}: ` + (future ? "coming up" : `${c} of ${total} tasks`);
           return (
             <button key={n} className={`cell ${state}${d === t ? " today" : ""}${d === selected ? " sel" : ""}`}
-              style={state === "part" ? { "--f": `${(c / TASKS.length) * 100}%` } as React.CSSProperties : undefined}
+              style={state === "part" ? { "--f": `${(c / total) * 100}%` } as React.CSSProperties : undefined}
               disabled={future} aria-label={label} title={label} onClick={() => onPick(d)}>
               {state === "miss" && run.missedDay === n ? "✗" : n}
             </button>

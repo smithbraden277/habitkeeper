@@ -3,13 +3,18 @@ import { supabase } from "../lib/supabase";
 import { forgetPhoto, shrink } from "../lib/photos";
 import { fmtDate, today } from "../lib/dates";
 import type { HardData } from "./useHardData";
-import type { HardDay, Player, TaskKey } from "./types";
-import { BUCKET, TASKS } from "./types";
-import { blankDay, doneCount } from "./logic";
+import type { HardDay, Player } from "./types";
+import { BUCKET } from "./types";
+import { blankDay, progress } from "./logic";
 
-export default function Today({ me, date, dayNo, data }: { me: Player; date: string; dayNo: number; data: HardData }) {
+export default function Today({ me, date, dayNo, data, onEditTasks }: { me: Player; date: string; dayNo: number; data: HardData; onEditTasks: () => void }) {
   const cur = data.days.find((d) => d.user_id === me.id && d.date === date);
-  const n = doneCount(cur);
+  const isToday = date === today();
+  // Today shows your current list; an earlier day shows the tasks you had then.
+  const tasks = isToday || !cur?.required?.length
+    ? me.tasks
+    : cur.required.map((id) => me.tasks.find((x) => x.id === id) ?? { id, label: "Removed task", sub: "No longer on your list", icon: "•" });
+  const { done: n, total } = progress(cur, date, me.tasks);
   const [note, setNote] = useState(cur?.note ?? "");
   const [err, setErr] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -18,7 +23,11 @@ export default function Today({ me, date, dayNo, data }: { me: Player; date: str
   useEffect(() => setNote(cur?.note ?? ""), [date, cur?.note]);
 
   async function save(patch: Partial<HardDay>) {
-    const next: HardDay = { ...blankDay(me.id, date), ...cur, ...patch };
+    const base = cur ?? blankDay(me.id, date);
+    const next: HardDay = {
+      user_id: me.id, date, done: base.done, photo_path: base.photo_path, note: base.note,
+      required: tasks.map((x) => x.id), ...patch,
+    };
     data.setDays((ds) => [...ds.filter((d) => !(d.user_id === me.id && d.date === date)), next]);
     setErr(null);
     const { error } = await supabase.from("hard_days").upsert({ ...next, updated_at: new Date().toISOString() });
@@ -36,7 +45,9 @@ export default function Today({ me, date, dayNo, data }: { me: Player; date: str
       const { error } = await supabase.storage.from(BUCKET).upload(path, await shrink(f), { upsert: true, contentType: "image/jpeg" });
       if (error) throw error;
       forgetPhoto(path, BUCKET);
-      await save({ photo: true, photo_path: path });
+      const hasPhotoTask = tasks.some((x) => x.id === "photo");
+      const done = cur?.done ?? [];
+      await save({ photo_path: path, done: hasPhotoTask && !done.includes("photo") ? [...done, "photo"] : done });
     } catch {
       setErr("Couldn't upload that photo. Try again, or just tap the photo task.");
     } finally {
@@ -44,23 +55,30 @@ export default function Today({ me, date, dayNo, data }: { me: Player; date: str
     }
   }
 
-  const isToday = date === today();
+  const toggle = (id: string) => {
+    const done = cur?.done ?? [];
+    void save({ done: done.includes(id) ? done.filter((x) => x !== id) : [...done, id] });
+  };
+
   return (
     <section className="panel formgrid">
       <div className="row between">
         <div>
           <div className="label">{isToday ? "Today" : fmtDate(date)} · Day {dayNo}</div>
-          <h2>{n === TASKS.length ? "Day complete. 🔥" : isToday ? "Today's tasks" : "Log this day"}</h2>
+          <h2>{cur && n === total ? "Day complete. 🔥" : isToday ? "Today's tasks" : "Log this day"}</h2>
         </div>
-        <span className={"pill " + (n === TASKS.length ? "good" : "warn")}>{n} of {TASKS.length}</span>
+        <div className="row" style={{ gap: 8 }}>
+          <span className={"pill " + (cur && n === total ? "good" : "warn")}>{n} of {total}</span>
+          <button className="small ghost" onClick={onEditTasks}>Edit my tasks</button>
+        </div>
       </div>
       <div className="tasks">
-        {TASKS.map(([k, label, sub, icon]) => {
-          const on = !!cur?.[k as TaskKey];
+        {tasks.map((x) => {
+          const on = !!cur?.done.includes(x.id);
           return (
-            <button key={k} className={"task" + (on ? " on" : "")} aria-pressed={on} onClick={() => save({ [k]: !on })}>
-              <span className="ic" aria-hidden>{on ? "✓" : icon}</span>
-              <span className="tx"><span className="t">{label}</span><span className="s">{sub}</span></span>
+            <button key={x.id} className={"task" + (on ? " on" : "")} aria-pressed={on} onClick={() => toggle(x.id)}>
+              <span className="ic" aria-hidden>{on ? "✓" : x.icon}</span>
+              <span className="tx"><span className="t">{x.label}</span>{x.sub && <span className="s">{x.sub}</span>}</span>
             </button>
           );
         })}
