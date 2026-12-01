@@ -90,3 +90,4 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .editfields input:last-child { font-size: 13px; padding: 6px 10px; }
 .editbtns { display: flex; flex-direction: column; gap: 2px; }
 .editbtns button { padding: 2px 8px; }
+button.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: transparent; }

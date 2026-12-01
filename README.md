@@ -24,8 +24,9 @@ A second app lives in the same repo at **https://smithbraden277.github.io/habitk
 - A board of all 75 days. Today and yesterday can still be logged; a day older than that left incomplete means a restart at Day 1.
 - The group view shows everyone's day count, today's tasks, the last 7 days and notes, with emoji cheers.
 - Private progress photos (only you see yours) with a Day 1 vs latest compare.
+- Group settings: the creator can rename or delete the group; anyone can leave it.
 
-Code is in `src/hard/` and `75hard/index.html`; its tables (all named `hard_*`) are in `supabase/migrations/0002_75hard.sql` and `0003_75hard_custom_tasks.sql`.
+Code is in `src/hard/` and `75hard/index.html`; its tables (all named `hard_*`) are in `supabase/migrations/0002_75hard.sql` and `0003_75hard_custom_tasks.sql` and `0004_75hard_delete_group.sql`.
 
 ## Stack
 
@@ -34,7 +35,7 @@ Code is in `src/hard/` and `75hard/index.html`; its tables (all named `hard_*`) 
 
 ## Setup
 
-1. Create a Supabase project. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`, then `0002_75hard.sql` and `0003_75hard_custom_tasks.sql`.
+1. Create a Supabase project. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`, then `0002_75hard.sql` and `0003_75hard_custom_tasks.sql` and `0004_75hard_delete_group.sql`.
 2. In Supabase, go to **Authentication → URL Configuration** and set Site URL to `https://smithbraden277.github.io/habitkeeper/`.
 3. Put the project URL and anon key in `.env.production`:
    ```
