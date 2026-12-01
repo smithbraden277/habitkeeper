@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
-export default function Auth() {
+export default function Auth({
+  brand = "habitkeeper",
+  icon = import.meta.env.BASE_URL + "icon.svg",
+  newTitle = "Start your pact",
+  tagline = "Weekly weigh-ins, daily habits and commitments with your accountability partner.",
+  home = import.meta.env.BASE_URL,
+}: { brand?: string; icon?: string; newTitle?: string; tagline?: string; home?: string } = {}) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,7 +18,7 @@ export default function Auth() {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const redirect = window.location.origin + import.meta.env.BASE_URL;
+    const redirect = window.location.origin + home;
     const { data, error } =
       mode === "signin"
         ? await supabase.auth.signInWithPassword({ email, password })
@@ -24,17 +30,17 @@ export default function Auth() {
 
   async function reset() {
     if (!email) return setMsg({ err: true, text: "Enter your email first." });
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + import.meta.env.BASE_URL });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + home });
     setMsg(error ? { err: true, text: error.message } : { text: "Password reset email sent." });
   }
 
   return (
     <div className="wrap">
       <div className="panel auth formgrid">
-        <div className="brand"><img src={import.meta.env.BASE_URL + "icon.svg"} alt="" />habitkeeper</div>
-        <h1 style={{ fontSize: 30 }}>{mode === "signin" ? "Welcome back" : "Start your pact"}</h1>
+        <div className="brand"><img src={icon} alt="" />{brand}</div>
+        <h1 style={{ fontSize: 30 }}>{mode === "signin" ? "Welcome back" : newTitle}</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Weekly weigh-ins, daily habits and commitments with your accountability partner.
+          {tagline}
         </p>
         <form className="formgrid" onSubmit={submit}>
           <label className="f">Email<input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
