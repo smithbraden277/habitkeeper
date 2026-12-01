@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { addDays, today } from "../lib/dates";
 import type { HardCheer, HardDay, HardGroup, HardMember, HardProfile, Player } from "./types";
 import { COLORS } from "./types";
+import { taskList } from "./logic";
 
 type Part = "core" | "days" | "cheers";
 
@@ -38,7 +39,7 @@ export function useHardData(userId: string): HardData {
   const loadCore = useCallback(async () => {
     const { data: prof, error: e1 } = await supabase.from("hard_profiles").select("*").eq("id", userId).maybeSingle();
     if (e1) throw e1;
-    setMe(prof as HardProfile | null);
+    setMe(prof ? { ...(prof as HardProfile), tasks: taskList((prof as HardProfile).tasks) } : null);
     const { data: mine, error: e2 } = await supabase.from("hard_members").select("group_id").eq("user_id", userId).order("joined_at").limit(1);
     if (e2) throw e2;
     const groupId = mine?.[0]?.group_id as string | undefined;
@@ -68,7 +69,7 @@ export function useHardData(userId: string): HardData {
           supabase.from("hard_days").select("*").in("user_id", list).gte("date", addDays(today(), -HISTORY_DAYS))
             .then(({ data, error }) => {
               if (error) throw error;
-              setDays((data ?? []) as HardDay[]);
+              setDays(((data ?? []) as HardDay[]).map((d) => ({ ...d, done: d.done ?? [] })));
             }),
         );
       if (what === "all" || what === "cheers")
@@ -112,7 +113,7 @@ export function useHardData(userId: string): HardData {
     return order
       .map((m) => {
         const p = profiles.find((x) => x.id === m.user_id);
-        return p ? { ...p, color: COLORS[m.color_index % COLORS.length] } : null;
+        return p ? { ...p, tasks: taskList(p.tasks), color: COLORS[m.color_index % COLORS.length] } : null;
       })
       .filter((p): p is Player => p !== null);
   }, [members, profiles, userId]);

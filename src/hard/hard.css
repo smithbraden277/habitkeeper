@@ -81,3 +81,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .shot img, .shot .ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--sunk); cursor: zoom-in; }
 .shot figcaption { font-size: 12px; color: var(--muted); font-family: var(--mono); }
 @media (max-width: 480px) { .taskdots span { width: 24px; height: 24px; font-size: 12px; } .week7 i { width: 8px; } }
+
+/* task editor */
+.editlist { display: grid; gap: 8px; }
+.editrow { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.editrow select { width: 58px; flex: none; font-size: 18px; padding: 7px 4px; text-align: center; }
+.editfields { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.editfields input:last-child { font-size: 13px; padding: 6px 10px; }
+.editbtns { display: flex; flex-direction: column; gap: 2px; }
+.editbtns button { padding: 2px 8px; }
