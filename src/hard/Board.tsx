@@ -12,6 +12,7 @@ import Crew from "./Crew";
 import Photos from "./Photos";
 import Invite from "./Invite";
 import TaskEditor from "./TaskEditor";
+import GroupSettings from "./GroupSettings";
 
 export default function Board({ userId, data }: { userId: string; data: HardData }) {
   const [editing, setEditing] = useState(false);
@@ -116,6 +117,7 @@ export default function Board({ userId, data }: { userId: string; data: HardData
       <Crew userId={userId} data={data} />
       <Photos days={mine} me={me} />
       {data.players.length >= 2 && <Invite group={data.group!} compact />}
+      <GroupSettings key={data.group!.id + data.group!.name} userId={userId} data={data} />
     </div>
   );
 }
